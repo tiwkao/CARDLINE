@@ -1,162 +1,1052 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ระบบสร้างการ์ดข้อมูล</title>
-<script src="https://cdn.tailwindcss.com"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบบริหารจัดเก็บไฟล์ LINE OA</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
-body{font-family:Arial,sans-serif}.field{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px;background:white}
-.btn{background:#172554;color:white;padding:10px 16px;border-radius:9px;font-weight:bold}.btn2{background:#e2e8f0;padding:10px 16px;border-radius:9px;font-weight:bold}
-.label{font-size:14px;font-weight:bold;display:block;margin:8px 0 5px}
+  :root{
+    --bg-base:#070d19;
+    --bg-glow1:#102242;
+    --glass:rgba(15, 26, 48, 0.78);
+    --glass-card:rgba(20, 34, 61, 0.68);
+    --glass-hover:rgba(30, 49, 86, 0.85);
+    --border:rgba(212, 175, 55, 0.25);
+    --border-soft:rgba(255, 255, 255, 0.08);
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --gold:#eab308;
+    --gold-light:#fde047;
+    --gold-bg:rgba(234, 179, 8, 0.14);
+    --blue:#38bdf8;
+    --blue-bg:rgba(56, 189, 248, 0.14);
+    --green:#34d399;
+    --green-bg:rgba(52, 211, 153, 0.15);
+    --red:#f87171;
+    --red-bg:rgba(248, 113, 113, 0.15);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;
+    background:
+      radial-gradient(circle at 12% 10%, var(--bg-glow1) 0%, transparent 45%),
+      radial-gradient(circle at 88% 85%, rgba(234,179,8,0.12) 0%, transparent 45%),
+      var(--bg-base);
+    color:var(--text);font-family:'Noto Sans Thai',system-ui,sans-serif;line-height:1.55;
+  }
+  .wrap{max-width:1140px;margin:0 auto;padding:24px 16px 80px}
+
+  /* Header & User Profile */
+  header{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid var(--border);border-radius:20px;padding:18px 22px;margin-bottom:20px;
+    box-shadow:0 12px 32px rgba(0,0,0,0.35);
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .user-avatar{
+    width:52px;height:52px;border-radius:16px;object-fit:cover;
+    border:2px solid var(--gold);background:#102242;flex:none;
+    box-shadow:0 4px 16px rgba(234,179,8,0.3);
+  }
+  h1{font-size:19px;margin:0;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .role-badge{
+    font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;
+    background:var(--gold-bg);color:var(--gold-light);border:1px solid rgba(234,179,8,0.35);
+  }
+  .uid-tag{
+    font-family:monospace;font-size:11px;color:var(--muted);
+    background:rgba(0,0,0,0.35);padding:2px 8px;border-radius:6px;display:inline-block;margin-top:3px;
+  }
+  .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  select,input{
+    font-family:inherit;font-size:14px;
+    border:1px solid var(--border-soft);background:rgba(10, 18, 34, 0.85);
+    color:var(--text);border-radius:12px;padding:9px 13px;outline:none;transition:border-color .2s;
+  }
+  select:focus,input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(234,179,8,0.15)}
+
+  .btn{
+    font-family:inherit;font-size:13px;font-weight:600;
+    border-radius:11px;padding:9px 14px;cursor:pointer;border:1px solid transparent;
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    transition:all .18s ease;white-space:nowrap;
+  }
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-gold{background:linear-gradient(135deg,#eab308,#ca8a04);color:#090d16;box-shadow:0 4px 14px rgba(234,179,8,0.25)}
+  .btn-gold:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+  .btn-glass{background:rgba(255,255,255,0.06);border-color:var(--border-soft);color:var(--text)}
+  .btn-glass:hover:not(:disabled){background:rgba(255,255,255,0.12);border-color:var(--border)}
+  .btn-green{background:var(--green-bg);border-color:rgba(52,211,153,0.35);color:var(--green)}
+  .btn-green:hover:not(:disabled){background:rgba(52,211,153,0.25)}
+  .btn-blue{background:var(--blue-bg);border-color:rgba(56,189,248,0.35);color:var(--blue)}
+  .btn-blue:hover:not(:disabled){background:rgba(56,189,248,0.25)}
+  .btn-red{background:var(--red-bg);border-color:rgba(248,113,113,0.3);color:var(--red)}
+  .btn-red:hover:not(:disabled){background:rgba(248,113,113,0.28)}
+  .btn-sm{padding:6px 11px;font-size:12px;border-radius:9px}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+  .stat{
+    background:var(--glass-card);backdrop-filter:blur(12px);
+    border:1px solid var(--border-soft);border-radius:16px;padding:16px 18px;
+    position:relative;overflow:hidden;
+  }
+  .stat::after{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0.5;
+  }
+  .stat .n{font-size:26px;font-weight:700;color:var(--gold-light)}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+
+  /* Chips & Filter */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+  .chip{
+    white-space:nowrap;background:var(--glass-card);color:var(--text);
+    border:1px solid var(--border-soft);border-radius:999px;padding:8px 16px;
+    font-weight:500;font-size:13px;cursor:pointer;transition:all .18s;
+  }
+  .chip:hover{border-color:var(--gold)}
+  .chip.active{background:linear-gradient(135deg,#eab308,#ca8a04);color:#090d16;border-color:var(--gold);font-weight:700}
+  .chip small{opacity:.8;margin-left:5px}
+  .filter-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+  .search{flex:1;min-width:220px}
+  .dept-select{min-width:200px}
+
+  /* Folder Card */
+  .folder-card{
+    background:var(--glass);backdrop-filter:blur(14px);
+    border:1px solid var(--border);border-radius:18px;margin-bottom:16px;overflow:hidden;
+    box-shadow:0 8px 24px rgba(0,0,0,0.28);transition:border-color .2s;
+  }
+  .folder-card:hover{border-color:rgba(234,179,8,0.45)}
+  .folder-head{
+    padding:16px 18px;display:flex;align-items:flex-start;justify-content:space-between;
+    gap:14px;flex-wrap:wrap;background:rgba(255,255,255,0.02);
+  }
+  .folder-main{flex:1;min-width:240px;cursor:pointer}
+  .folder-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .folder-name{font-weight:700;font-size:16px;color:#fff;word-break:break-word}
+  .folder-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+
+  .pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:7px;display:inline-flex;align-items:center;gap:4px}
+  .pill-date{background:var(--gold-bg);color:var(--gold-light);border:1px solid rgba(234,179,8,0.25)}
+  .pill-dept{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(56,189,248,0.25)}
+  .pill-chat{background:rgba(255,255,255,0.07);color:#cbd5e1}
+  .pill-count{background:var(--green-bg);color:var(--green);border:1px solid rgba(52,211,153,0.25)}
+
+  .folder-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .toggle-btn{
+    width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,0.06);
+    border:1px solid var(--border-soft);color:var(--gold);display:grid;place-items:center;
+    cursor:pointer;transition:transform .2s;
+  }
+  .folder-card.closed .toggle-btn{transform:rotate(-90deg)}
+  .folder-card.closed .files-list{display:none}
+
+  /* File Rows */
+  .files-list{border-top:1px solid var(--border-soft);background:rgba(7, 13, 25, 0.35)}
+  .file-row{
+    display:flex;align-items:center;gap:12px;padding:11px 18px;
+    border-bottom:1px solid var(--border-soft);transition:background .15s;
+  }
+  .file-row:last-child{border-bottom:none}
+  .file-row:hover{background:var(--glass-hover)}
+  .thumb{
+    width:46px;height:46px;border-radius:11px;background:rgba(255,255,255,0.06);
+    border:1px solid var(--border-soft);display:grid;place-items:center;font-size:21px;
+    overflow:hidden;flex:none;text-decoration:none;
+  }
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .file-info{min-width:0;flex:1;text-decoration:none;color:inherit;display:block}
+  .file-name{font-weight:500;font-size:14px;color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .file-info:hover .file-name{color:var(--gold-light);text-decoration:underline}
+  .file-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .file-actions{display:flex;gap:6px;align-items:center;flex:none}
+
+  /* Lock / Pending Screen */
+  .lock-screen{
+    max-width:460px;margin:40px auto;background:var(--glass);backdrop-filter:blur(16px);
+    border:1px solid var(--border);border-radius:24px;padding:32px 24px;text-align:center;
+    box-shadow:0 20px 50px rgba(0,0,0,0.5);
+  }
+  .lock-avatar{
+    width:84px;height:84px;border-radius:50%;object-fit:cover;
+    border:3px solid var(--gold);margin:0 auto 14px;display:block;background:#102242;
+  }
+  .lock-screen h2{margin:0 0 8px;font-size:20px;color:var(--gold-light)}
+  .lock-screen p{color:#cbd5e1;font-size:14px;line-height:1.6;margin:0 0 16px}
+  .uid-copy-box{
+    background:rgba(0,0,0,0.45);border:1px solid var(--border-soft);border-radius:12px;
+    padding:12px;font-family:monospace;font-size:12px;color:var(--gold-light);
+    word-break:break-all;margin-bottom:14px;
+  }
+
+  /* Empty / Loading */
+  .empty,.loading{
+    text-align:center;color:var(--muted);padding:54px 16px;
+    background:var(--glass-card);border:1px solid var(--border-soft);border-radius:18px;
+  }
+  .spinner{
+    width:36px;height:36px;border:3px solid rgba(234,179,8,0.2);
+    border-top-color:var(--gold);border-radius:50%;margin:0 auto 14px;
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Modal & User List with Avatars */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(3, 7, 18, 0.82);backdrop-filter:blur(8px);
+    display:none;place-items:center;padding:16px;z-index:1000;
+  }
+  .modal-backdrop.show{display:grid}
+  .modal{
+    width:100%;max-width:560px;max-height:88vh;overflow-y:auto;
+    background:#0f1a30;border:1px solid var(--border);
+    border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,0.65);
+  }
+  .modal h3{margin:0 0 6px;font-size:18px;color:var(--gold-light)}
+  .modal p{margin:0 0 16px;font-size:13px;color:var(--muted)}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:5px}
+  .field input,.field select{width:100%}
+  .modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+
+  .user-item{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:12px;border-radius:14px;background:rgba(255,255,255,0.04);
+    border:1px solid var(--border-soft);margin-bottom:10px;
+  }
+  .user-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+  .user-mini-pic{
+    width:44px;height:44px;border-radius:50%;object-fit:cover;
+    border:1.5px solid var(--gold);background:#102242;flex:none;
+  }
+  .user-meta{min-width:0;flex:1}
+  .user-name{font-weight:600;font-size:14px;color:#fff}
+  .user-uid{font-family:monospace;font-size:11px;color:var(--gold-light);word-break:break-all}
+  .user-sub{font-size:11px;color:var(--muted)}
+
+  .toast{
+    position:fixed;bottom:22px;right:22px;z-index:2000;
+    background:#132340;border:1px solid var(--gold);color:#fff;
+    padding:12px 18px;border-radius:14px;font-size:13px;font-weight:500;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5);
+    transform:translateY(120%);opacity:0;transition:all .25s ease;
+  }
+  .toast.show{transform:translateY(0);opacity:1}
+  .toast.err{border-color:var(--red);color:#fecaca}
 </style>
 </head>
-<body class="bg-slate-100 text-slate-800">
-<header class="bg-slate-900 text-white p-4"><div class="max-w-6xl mx-auto flex justify-between"><b>ระบบสร้างการ์ดข้อมูล</b><button onclick="showAdmin()" class="underline text-sm">Admin</button></div></header>
-<main class="max-w-6xl mx-auto p-4 grid md:grid-cols-2 gap-4">
-<section class="bg-white rounded-xl shadow p-4">
-<h2 class="font-bold text-xl mb-3">กรอกข้อมูล</h2>
-<label class="label">รูปภาพ</label><input id="photo" type="file" accept="image/*" class="field">
-<label class="label">เลขประจำตัว</label><input id="personId" class="field">
-<label class="label">ชื่อ-นามสกุล</label><input id="name" class="field">
-<label class="label">อายุ</label><input id="age" type="number" class="field">
-<div id="dynamic"></div>
-<div class="flex flex-wrap gap-2 mt-4">
-<button class="btn" onclick="saveCard()">บันทึกการ์ด</button>
-<button class="btn2" onclick="pushLine()">ส่ง LINE</button>
-<button class="btn2" onclick="shareLine()">แชร์ LINE</button>
-</div><p id="status" class="text-sm mt-3"></p>
-</section>
-<section class="bg-white rounded-xl shadow p-4">
-<h2 class="font-bold text-xl mb-3">ตัวอย่างการ์ด</h2>
-<div class="bg-white border p-4 min-h-80">
-<div class="text-center"><img id="previewPhoto" class="hidden w-36 h-44 object-cover border-4 border-red-600 mx-auto mb-2">
-<div id="placeholder" class="w-36 h-44 bg-slate-100 border-4 border-red-600 mx-auto grid place-items-center">รูปภาพ</div>
-<div id="pId" class="font-bold bg-yellow-200 table mx-auto px-2">เลขประจำตัว</div>
-<div id="pName" class="font-bold bg-yellow-200 table mx-auto px-2 mt-1">ชื่อ-นามสกุล</div></div>
-<div id="previewRows" class="mt-4 space-y-2 text-sm"></div>
-</div>
-<h3 class="font-bold mt-5 mb-2">การ์ดล่าสุด</h3><div id="recent" class="text-sm"></div>
-</section>
-</main>
+<body>
 
-<div id="adminPanel" class="hidden fixed inset-0 bg-black/50 overflow-auto p-4">
-<div class="bg-white rounded-xl p-5 max-w-xl mx-auto mt-8">
-<div class="flex justify-between"><h2 class="font-bold text-xl">จัดการระบบ Admin</h2><button onclick="hideAdmin()">ปิด ✕</button></div>
-<label class="label">รหัส Admin</label><input id="adminPassword" type="password" class="field" placeholder="รหัสที่ตั้งใน Script Properties">
-<hr class="my-4"><h3 class="font-bold">เพิ่มฟิลด์การ์ด</h3>
-<label class="label">ชื่อฟิลด์</label><input id="newLabel" class="field" placeholder="เช่น ที่อยู่">
-<label class="label">ไอคอน</label><input id="newIcon" class="field" placeholder="🏠">
-<label class="label">ประเภท</label><select id="newType" class="field"><option value="text">ข้อความสั้น</option><option value="textarea">ข้อความยาว</option><option value="url">URL</option><option value="tel">โทรศัพท์</option><option value="date">วันที่</option></select>
-<button onclick="addField()" class="btn mt-3">เพิ่มฟิลด์</button><div id="fieldList" class="my-3 space-y-2"></div>
-<button onclick="saveFields()" class="btn">บันทึกฟิลด์</button>
-<hr class="my-4"><h3 class="font-bold">ตั้งค่า LINE</h3>
-<label class="label">LINE User ID / Group ID</label><input id="target" class="field">
-<label class="label">LIFF ID</label><input id="liff" class="field">
-<button onclick="saveSettings()" class="btn mt-3">บันทึกการตั้งค่า</button>
-<p id="adminStatus" class="text-sm mt-3"></p>
-</div></div>
+<!-- หน้าจอแสดงสถานะการล็อกอิน / รอเจ้าหน้าที่อนุมัติ -->
+<div id="gateScreen" class="wrap">
+  <div class="lock-screen" id="gateBox">
+    <div class="spinner"></div>
+    <h2>กำลังเชื่อมต่อ LINE LIFF…</h2>
+    <p>กรุณารอสักครู่ ระบบกำลังยืนยันตัวตนบัญชี LINE ของคุณ</p>
+  </div>
+</div>
+
+<!-- หน้าจอแดชบอร์ดหลัก (แสดงเมื่อได้รับอนุมัติแล้วเท่านั้น) -->
+<div id="mainApp" class="wrap" style="display:none">
+  <header>
+    <div class="brand">
+      <img id="headerAvatar" class="user-avatar" src="https://cdn-icons-png.flaticon.com/512/847/847969.png" alt="Profile">
+      <div>
+        <h1>
+          <span id="headerUserName">ระบบบริหารจัดเก็บไฟล์</span>
+          <span class="role-badge" id="roleBadge">กำลังตรวจสอบสิทธิ์…</span>
+        </h1>
+        <div class="uid-tag" id="headerUid">UID: -</div>
+        <div class="sub" id="updated">กำลังเชื่อมต่อฐานข้อมูล…</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-green" id="btnNewFolder" style="display:none">➕ สร้างโฟลเดอร์ใหม่</button>
+      <button class="btn btn-blue" id="btnExportCsv">📥 Export CSV</button>
+      <button class="btn btn-glass" id="btnManageUsers" style="display:none">👥 จัดการสิทธิ์ผู้ใช้</button>
+      <select id="days">
+        <option value="7">7 วันล่าสุด</option>
+        <option value="30" selected>30 วันล่าสุด</option>
+        <option value="90">90 วันล่าสุด</option>
+        <option value="365">1 ปีล่าสุด</option>
+        <option value="3650">ทั้งหมด (10 ปี)</option>
+      </select>
+      <button class="btn btn-gold" id="refresh">🔄 รีเฟรช</button>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+  <div class="chips" id="chips"></div>
+
+  <div class="filter-row">
+    <input class="search" id="q" placeholder="🔍 ค้นหาชื่อโฟลเดอร์, รายละเอียดเรื่อง, หน่วยงาน หรือชื่อไฟล์…">
+    <select class="dept-select" id="deptFilter">
+      <option value="__all__">🏢 ทุกหน่วยงาน</option>
+    </select>
+  </div>
+
+  <div id="content"><div class="loading"><div class="spinner"></div>กำลังโหลดข้อมูลโฟลเดอร์และไฟล์…</div></div>
+</div>
+
+<input type="file" id="hiddenFileInput" multiple style="display:none">
+
+<!-- Modal สร้างโฟลเดอร์ใหม่ -->
+<div class="modal-backdrop" id="createModal">
+  <div class="modal">
+    <h3>➕ สร้างโฟลเดอร์งานใหม่</h3>
+    <p>สร้างโฟลเดอร์จัดเก็บเอกสารใหม่บน Google Drive ได้โดยตรงจากหน้าเว็บ</p>
+    <div class="field">
+      <label>💬 เลือกห้องแชท / กลุ่มจัดเก็บ</label>
+      <select id="createChatSelect"></select>
+    </div>
+    <div class="field">
+      <label>📅 ปี-เดือน-วัน (เช่น 69-12-12)</label>
+      <input type="text" id="createDate" placeholder="69-12-12">
+    </div>
+    <div class="field">
+      <label>📌 รายละเอียดเรื่อง / คดี</label>
+      <input type="text" id="createTitle" placeholder="เช่น คดีคอลเซ็นเตอร์ 880,830 บาท">
+    </div>
+    <div class="field">
+      <label>🏢 หน่วยงาน</label>
+      <input type="text" id="createDept" placeholder="เช่น สภ.เมืองพิษณุโลก">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-glass" id="cancelCreate">ยกเลิก</button>
+      <button class="btn btn-gold" id="saveCreate">✅ สร้างโฟลเดอร์</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal แก้ไขชื่อโฟลเดอร์ -->
+<div class="modal-backdrop" id="renameModal">
+  <div class="modal">
+    <h3>✏️ แก้ไขรายละเอียดโฟลเดอร์</h3>
+    <p>ปรับแก้ข้อมูลทั้ง 3 ส่วน ระบบจะจัดรูปแบบ <b>ปี-เดือน-วัน-รายละเอียด-หน่วยงาน</b> ให้อัตโนมัติ</p>
+    <input type="hidden" id="editFolderId">
+    <div class="field">
+      <label>📅 ปี-เดือน-วัน (เช่น 69-12-12)</label>
+      <input type="text" id="editDate" placeholder="69-12-12">
+    </div>
+    <div class="field">
+      <label>📌 รายละเอียดเรื่อง / คดี</label>
+      <input type="text" id="editTitle" placeholder="เช่น คดีคอลเซ็นเตอร์ 880,830 บาท">
+    </div>
+    <div class="field">
+      <label>🏢 หน่วยงาน</label>
+      <input type="text" id="editDept" placeholder="เช่น สภ.เมืองพิษณุโลก">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-glass" id="cancelRename">ยกเลิก</button>
+      <button class="btn btn-gold" id="saveRename">💾 บันทึกการแก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal จัดการสิทธิ์ผู้ใช้งาน (เฉพาะ Admin) -->
+<div class="modal-backdrop" id="usersModal">
+  <div class="modal">
+    <h3>👥 จัดการสิทธิ์ผู้เข้าใช้งาน (LINE OA + LIFF)</h3>
+    <p>ตรวจสอบรูปโปรไฟล์ ชื่อ และ UID ของผู้ขอใช้งาน ก่อนกำหนดสิทธิ์ <b>แก้ไขได้</b> หรือ <b>ดูได้</b></p>
+    <div id="usersListContainer"></div>
+    <div class="modal-footer">
+      <button class="btn btn-glass" id="closeUsersModal">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-// ====== แก้ 2 ค่านี้หลัง Deploy GAS ======
-const API_URL='https://script.google.com/macros/s/AKfycbyD8gdtCH1_KaNenpFPhYaP0uF-yDBPTAFr1aPAKke8wxCdF9mvvsw1kiTG7RLTektCQA/exec';
-const LIFF_ID='2012410474-TexqX7iR'; // ใช้สำหรับแชร์ใน LINE
-let defs=[],lastId='',lastCard=null,imageUrl='';
+// ===========================================================================
+// *** ตั้งค่าการเชื่อมต่อ (แก้ไข 2 บรรทัดนี้ให้ตรงกับระบบของคุณ) ***
+// ===========================================================================
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwg4bEva9k0yYldV0ffuPoMNyBwtapRCZJxdUPW9FazaoxuEIxOdPmV4a9FV8GzFOa0/exec';
+const LIFF_ID = '2013144402-F6MqsNge';
+const DASHBOARD_KEY = 'admin1234';
+// ===========================================================================
 
-async function apiGet(action,extra={}) {
- const q=new URLSearchParams({action,...extra});
- const r=await fetch(API_URL+'?'+q.toString());return await r.json();
+let LIFF_PROFILE = { userId: '', displayName: '', pictureUrl: '' };
+let DATA = null;
+let CURRENT_ROLE = 'viewer';
+let activeChat = '__all__';
+let uploadTargetFolderId = null;
+
+const DEFAULT_AVATAR = 'https://cdn-icons-png.flaticon.com/512/847/847969.png';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const canEdit = () => CURRENT_ROLE === 'admin' || CURRENT_ROLE === 'editor';
+
+function showToast(msg, isErr){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = 'toast'; }, 3800);
 }
-async function apiPost(data) {
- const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
- return await r.json();
+
+// เรียก API ไปยัง Google Apps Script Web App
+async function callGasApi(payload){
+  const body = Object.assign({
+    key: DASHBOARD_KEY,
+    uid: LIFF_PROFILE.userId,
+    displayName: LIFF_PROFILE.displayName,
+    pictureUrl: LIFF_PROFILE.pictureUrl
+  }, payload);
+
+  const res = await fetch(GAS_WEB_APP_URL + '?mode=api', {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body),
+    redirect: 'follow'
+  });
+
+  if (!res.ok) throw new Error('HTTP Error ' + res.status);
+  return await res.json();
 }
-function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function init(){
- try{const r=await apiGet('getFields');defs=r.fields||[];drawFields();loadRecent();}
- catch(e){status('เชื่อมต่อไม่ได้ ตรวจสอบ API_URL และ Deploy GAS');}
+
+// เริ่มต้นเชื่อมต่อ LINE LIFF
+async function initApp(){
+  try {
+    if (!LIFF_ID || LIFF_ID.includes('ใส่_LIFF_ID')){
+      throw new Error('ยังไม่ได้ตั้งค่า LIFF_ID ในไฟล์ index.html');
+    }
+
+    await liff.init({ liffId: LIFF_ID });
+
+    if (!liff.isLoggedIn()){
+      liff.login({ redirectUri: window.location.href });
+      return;
+    }
+
+    const profile = await liff.getProfile();
+    LIFF_PROFILE = {
+      userId: profile.userId || '',
+      displayName: profile.displayName || 'ผู้ใช้งาน LINE',
+      pictureUrl: profile.pictureUrl || DEFAULT_AVATAR
+    };
+
+    // เช็กว่าผู้ใช้เพิ่มเพื่อน LINE OA แล้วหรือยัง
+    try {
+      const friendship = await liff.getFriendship();
+      if (!friendship.friendFlag){
+        renderGateMessage(
+          '⚠️ กรุณาเพิ่มเพื่อน LINE OA ก่อน',
+          'คุณยังไม่ได้เพิ่มบัญชี LINE OA นี้เป็นเพื่อน กรุณากดเพิ่มเพื่อนก่อน แล้วติดต่อเจ้าหน้าที่เพื่อขออนุมัติสิทธิ์ครับ',
+          true
+        );
+        return;
+      }
+    } catch (e) {
+      // กรณีไม่ได้ผูก LIFF กับ Bot หรือเปิดนอกแอป LINE จะไปตรวจสอบฝั่ง GAS ต่อ
+    }
+
+    await load();
+  } catch (err) {
+    renderGateMessage(
+      '❌ เชื่อมต่อระบบไม่สำเร็จ',
+      err.message || String(err),
+      false
+    );
+  }
 }
-function drawFields(){
- document.getElementById('dynamic').innerHTML=defs.map(f=>`<label class="label">${safe(f.icon)} ${safe(f.label)}</label>${f.type==='textarea'?`<textarea class="field dyn" data-key="${safe(f.key)}"></textarea>`:`<input class="field dyn" data-key="${safe(f.key)}" type="${['url','tel','date'].includes(f.type)?f.type:'text'}">`}`).join('');
- document.querySelectorAll('.dyn').forEach(x=>x.addEventListener('input',preview));
- preview();
+
+function renderGateMessage(title, desc, showUid){
+  $('mainApp').style.display = 'none';
+  $('gateScreen').style.display = 'block';
+  const pic = LIFF_PROFILE.pictureUrl || DEFAULT_AVATAR;
+  const uidHtml = (showUid && LIFF_PROFILE.userId)
+    ? `
+      <div class="uid-copy-box">
+        <div><b>ชื่อ LINE:</b> ${esc(LIFF_PROFILE.displayName)}</div>
+        <div style="margin-top:4px"><b>UID:</b> ${esc(LIFF_PROFILE.userId)}</div>
+      </div>
+      <button class="btn btn-glass btn-sm" onclick="navigator.clipboard.writeText('${esc(LIFF_PROFILE.userId)}');showToast('คัดลอก UID เรียบร้อยแล้ว')">📋 คัดลอก UID ส่งให้เจ้าหน้าที่</button>
+      <button class="btn btn-gold btn-sm" style="margin-left:6px" onclick="load()">🔄 ตรวจสอบสิทธิ์อีกครั้ง</button>
+    `
+    : `<button class="btn btn-gold" onclick="location.reload()">🔄 ลองใหม่อีกครั้ง</button>`;
+
+  $('gateBox').innerHTML = `
+    <img class="lock-avatar" src="${esc(pic)}" onerror="this.src='${DEFAULT_AVATAR}'" alt="Profile">
+    <h2>${esc(title)}</h2>
+    <p>${esc(desc)}</p>
+    ${uidHtml}
+  `;
 }
-function values(){let o={};document.querySelectorAll('.dyn').forEach(x=>o[x.dataset.key]=x.value.trim());return o;}
-function preview(){
- const id=document.getElementById('personId').value,name=document.getElementById('name').value,age=document.getElementById('age').value;
- document.getElementById('pId').textContent=id||'เลขประจำตัว';
- document.getElementById('pName').textContent=(name||'ชื่อ-นามสกุล')+(age?' '+age+' ปี':'');
- document.getElementById('previewRows').innerHTML=defs.filter(f=>values()[f.key]).map(f=>`<div>${safe(f.icon)} <b>${safe(f.label)}:</b> ${safe(values()[f.key])}</div>`).join('');
+
+function updateHeaderUI(){
+  const roleNames = {
+    admin: '👑 แอดมิน (Admin)',
+    editor: '✏️ แก้ไขได้ (Editor)',
+    viewer: '👁️ ดูได้ (Viewer)'
+  };
+  $('headerAvatar').src = LIFF_PROFILE.pictureUrl || DEFAULT_AVATAR;
+  $('headerAvatar').onerror = () => { $('headerAvatar').src = DEFAULT_AVATAR; };
+  $('headerUserName').textContent = LIFF_PROFILE.displayName || 'ผู้ใช้งาน LINE';
+  $('headerUid').textContent = 'UID: ' + (LIFF_PROFILE.userId || '-');
+  $('roleBadge').textContent = roleNames[CURRENT_ROLE] || CURRENT_ROLE;
+
+  $('btnNewFolder').style.display = canEdit() ? 'inline-flex' : 'none';
+  $('btnManageUsers').style.display = CURRENT_ROLE === 'admin' ? 'inline-flex' : 'none';
 }
-['personId','name','age'].forEach(id=>document.getElementById(id).addEventListener('input',preview));
-document.getElementById('photo').addEventListener('change',e=>{
- const f=e.target.files[0];if(!f)return;
- const u=URL.createObjectURL(f);document.getElementById('previewPhoto').src=u;
- document.getElementById('previewPhoto').classList.remove('hidden');document.getElementById('placeholder').classList.add('hidden');
-});
-async function upload(){
- const f=document.getElementById('photo').files[0];if(!f)return '';
- if(f.size>5*1024*1024)throw Error('รูปต้องไม่เกิน 5 MB');
- const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f);});
- const x=await apiPost({action:'upload',fileName:f.name,mimeType:f.type,base64:data});
- if(!x.ok)throw Error(x.error);return x.url;
+
+function icon(mime, name){
+  mime = mime || ''; name = (name || '').toLowerCase();
+  if (mime.startsWith('image/')) return '🖼️';
+  if (mime.startsWith('video/')) return '🎬';
+  if (mime.startsWith('audio/')) return '🎵';
+  if (mime.includes('pdf') || name.endsWith('.pdf')) return '📕';
+  if (mime.includes('sheet') || mime.includes('excel') || /\.(xlsx?|csv)$/.test(name)) return '📊';
+  if (mime.includes('presentation') || mime.includes('powerpoint') || /\.pptx?$/.test(name)) return '📽️';
+  if (mime.includes('word') || mime.includes('document') || /\.docx?$/.test(name)) return '📝';
+  if (mime.includes('zip') || /\.(zip|rar|7z)$/.test(name)) return '🗜️';
+  return '📄';
 }
-async function saveCard(){
- try{
- status('กำลังบันทึก...');
- imageUrl=await upload();
- lastCard={personId:document.getElementById('personId').value.trim(),name:document.getElementById('name').value.trim(),age:document.getElementById('age').value,imageUrl,fields:values()};
- if(!lastCard.personId||!lastCard.name)throw Error('กรุณากรอกเลขประจำตัวและชื่อ');
- const r=await apiPost({action:'saveCard',card:lastCard});if(!r.ok)throw Error(r.error);
- lastId=r.id;status('บันทึกสำเร็จ เลขการ์ด: '+lastId);loadRecent();
- }catch(e){status(e.message);}
+
+function size(b){
+  if (!b) return '0 B';
+  const u = ['B','KB','MB','GB']; let i = 0;
+  while (b >= 1024 && i < u.length - 1){ b /= 1024; i++; }
+  return b.toFixed(i ? 1 : 0) + ' ' + u[i];
 }
-async function pushLine(){
- if(!lastId){status('กรุณาบันทึกการ์ดก่อน');return;}
- try{const r=await apiPost({action:'pushLine',id:lastId});status(r.ok?'ส่ง LINE สำเร็จ':r.error);}catch(e){status(e.message);}
+
+async function load(){
+  if ($('mainApp').style.display !== 'none'){
+    $('content').innerHTML = '<div class="loading"><div class="spinner"></div>กำลังโหลดข้อมูลโฟลเดอร์และไฟล์…</div>';
+  }
+
+  try {
+    const resp = await callGasApi({
+      action: 'getDashboardData',
+      days: Number($('days').value)
+    });
+
+    if (!resp.ok){
+      const title = resp.code === 'REJECTED'
+        ? '⛔ ถูกระงับสิทธิ์การเข้าใช้งาน'
+        : '🔒 ยังไม่มีสิทธิ์เข้าใช้งานระบบ';
+      renderGateMessage(title, resp.error || 'กรุณาติดต่อเจ้าหน้าที่เพื่อขออนุมัติสิทธิ์ก่อนครับ', true);
+      return;
+    }
+
+    DATA = resp;
+    CURRENT_ROLE = resp.role || 'viewer';
+    $('gateScreen').style.display = 'none';
+    $('mainApp').style.display = 'block';
+
+    updateHeaderUI();
+    updateDeptDropdown();
+    render();
+  } catch (err) {
+    renderGateMessage('❌ เกิดข้อผิดพลาดในการโหลดข้อมูล', err.message || String(err), true);
+  }
 }
-function makeFlex(c){
- const rows=defs.filter(f=>c.fields&&c.fields[f.key]).map(f=>({type:'box',layout:'baseline',spacing:'sm',contents:[{type:'text',text:f.icon||'•',size:'sm',flex:0},{type:'text',text:(f.label+': '+c.fields[f.key]).slice(0,250),size:'sm',wrap:true,flex:1}]}));
- const bubble={type:'bubble',size:'giga',body:{type:'box',layout:'vertical',spacing:'sm',contents:[
- {type:'text',text:c.personId,weight:'bold',size:'lg',align:'center'},
- {type:'text',text:c.name+(c.age?' '+c.age+' ปี':''),weight:'bold',align:'center',wrap:true},...rows]}};
- if(c.imageUrl)bubble.hero={type:'image',url:c.imageUrl,size:'full',aspectRatio:'4:5',aspectMode:'cover'};
- return {type:'flex',altText:'การ์ดข้อมูล '+c.name,contents:bubble};
+
+function updateDeptDropdown(){
+  if (!DATA) return;
+  const current = $('deptFilter').value;
+  const deptSet = new Set();
+
+  DATA.chats.forEach((c, i) => {
+    if (activeChat !== '__all__' && activeChat !== String(i)) return;
+    c.folders.forEach(f => { if (f.dept) deptSet.add(f.dept); });
+  });
+
+  let opts = '<option value="__all__">🏢 ทุกหน่วยงาน</option>';
+  Array.from(deptSet).sort().forEach(dept => {
+    opts += '<option value="' + esc(dept) + '">🏢 ' + esc(dept) + '</option>';
+  });
+  $('deptFilter').innerHTML = opts;
+  if ([...$('deptFilter').options].some(o => o.value === current)) {
+    $('deptFilter').value = current;
+  }
 }
-async function shareLine(){
- if(!lastId){status('กรุณาบันทึกการ์ดก่อน');return;}
- try{
- if(!LIFF_ID||LIFF_ID.includes('วาง_'))throw Error('กรุณาตั้ง LIFF_ID ใน HTML ก่อน');
- await liff.init({liffId:LIFF_ID});
- if(!liff.isInClient())throw Error('กรุณาเปิดเว็บผ่าน LINE LIFF');
- const r=await apiGet('getCard',{id:lastId});if(!r.ok)throw Error(r.error);
- const result=await liff.shareTargetPicker([makeFlex(r.card)]);
- status(result?'แชร์สำเร็จ':'ยกเลิกการแชร์');
- }catch(e){status(e.message);}
+
+function getFilteredFolders(){
+  if (!DATA) return [];
+  const q = $('q').value.trim().toLowerCase();
+  const selDept = $('deptFilter').value;
+  const allFolders = [];
+
+  DATA.chats.forEach((c, i) => {
+    if (activeChat !== '__all__' && activeChat !== String(i)) return;
+    c.folders.forEach(fol => {
+      allFolders.push(Object.assign({ chatName: c.name }, fol));
+    });
+  });
+
+  allFolders.sort((a, b) => b.updatedTs - a.updatedTs);
+
+  const result = [];
+  allFolders.forEach(fol => {
+    if (selDept !== '__all__' && fol.dept !== selDept) return;
+
+    const folderTextMatch = !q ||
+      fol.name.toLowerCase().includes(q) ||
+      fol.title.toLowerCase().includes(q) ||
+      fol.dept.toLowerCase().includes(q) ||
+      fol.chatName.toLowerCase().includes(q);
+
+    const matchingFiles = q && !folderTextMatch
+      ? fol.files.filter(f => f.name.toLowerCase().includes(q))
+      : fol.files;
+
+    if (q && !folderTextMatch && matchingFiles.length === 0) return;
+
+    result.push({ folder: fol, filesToShow: matchingFiles });
+  });
+
+  return result;
 }
-async function loadRecent(){
- const r=await apiGet('listCards');document.getElementById('recent').innerHTML=(r.cards||[]).map(c=>`<div class="border-b py-2">${safe(c.name)} · ${safe(c.personId)}</div>`).join('')||'ยังไม่มีข้อมูล';
+
+function render(){
+  if (!DATA) return;
+  $('updated').textContent = 'อัปเดตข้อมูลล่าสุด: ' + DATA.generatedAt;
+
+  const chats = DATA.chats;
+  const totalFolders = chats.reduce((a, c) => a + c.totalFolders, 0);
+  const totalFiles = chats.reduce((a, c) => a + c.totalFiles, 0);
+  const totalBytes = chats.reduce((a, c) => a + c.folders.reduce((x, fol) => x + fol.files.reduce((y, f) => y + (f.size || 0), 0), 0), 0);
+
+  $('stats').innerHTML =
+    stat(totalFolders, 'โฟลเดอร์งานทั้งหมด') +
+    stat(totalFiles, 'ไฟล์เอกสาร/สื่อทั้งหมด') +
+    stat(chats.length, 'ห้องแชท / กลุ่ม') +
+    stat(size(totalBytes), 'พื้นที่ใช้งานรวม');
+
+  let chips = '<button class="chip ' + (activeChat === '__all__' ? 'active' : '') + '" data-c="__all__">ทั้งหมด<small>' + totalFolders + ' เรื่อง</small></button>';
+  chats.forEach((c, i) => {
+    chips += '<button class="chip ' + (activeChat === String(i) ? 'active' : '') + '" data-c="' + i + '">' + esc(c.name) + '<small>' + c.totalFolders + '</small></button>';
+  });
+  $('chips').innerHTML = chips;
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    activeChat = b.dataset.c;
+    updateDeptDropdown();
+    render();
+  });
+
+  const q = $('q').value.trim();
+  const selDept = $('deptFilter').value;
+  const filtered = getFilteredFolders();
+
+  let html = '';
+  filtered.forEach((item, idx) => {
+    const isClosed = idx >= 5 && !q && selDept === '__all__';
+    html += renderFolderCard(item.folder, item.filesToShow, isClosed);
+  });
+
+  $('content').innerHTML = html || '<div class="empty">ไม่พบโฟลเดอร์หรือไฟล์ที่ตรงกับเงื่อนไข</div>';
+  bindFolderEvents();
 }
-function status(t){document.getElementById('status').textContent=t;}
-function showAdmin(){document.getElementById('adminPanel').classList.remove('hidden');drawAdmin();}
-function hideAdmin(){document.getElementById('adminPanel').classList.add('hidden');}
-function drawAdmin(){document.getElementById('fieldList').innerHTML=defs.map((f,i)=>`<div class="border rounded p-2 flex justify-between"><span>${safe(f.icon)} ${safe(f.label)} (${safe(f.type)})</span><button onclick="removeField(${i})" class="text-red-600">ลบ</button></div>`).join('');}
-function removeField(i){defs.splice(i,1);drawAdmin();}
-function addField(){
- const label=document.getElementById('newLabel').value.trim();if(!label)return;
- defs.push({key:'f_'+Date.now(),label,icon:document.getElementById('newIcon').value,type:document.getElementById('newType').value});
- document.getElementById('newLabel').value='';document.getElementById('newIcon').value='';drawAdmin();drawFields();
+
+function stat(n, l){
+  return '<div class="stat"><div class="n">' + esc(n) + '</div><div class="l">' + esc(l) + '</div></div>';
 }
-async function saveFields(){
- try{const r=await apiPost({action:'adminFields',password:document.getElementById('adminPassword').value,fields:defs});
- document.getElementById('adminStatus').textContent=r.ok?'บันทึกฟิลด์แล้ว':r.error;drawFields();}
- catch(e){document.getElementById('adminStatus').textContent=e.message;}
+
+function renderFolderCard(fol, filesToShow, isClosed){
+  const showChat = activeChat === '__all__';
+  const editable = canEdit();
+
+  const filesHtml = filesToShow.length
+    ? filesToShow.map(f => renderFileRow(f)).join('')
+    : '<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px">ยังไม่มีไฟล์ในโฟลเดอร์นี้</div>';
+
+  const editButtonsHtml = editable ? `
+    <button class="btn btn-green btn-sm act-upload" data-id="${esc(fol.id)}">➕ เพิ่มไฟล์</button>
+    <button class="btn btn-glass btn-sm act-rename"
+      data-id="${esc(fol.id)}"
+      data-date="${esc(fol.rawDate)}"
+      data-title="${esc(fol.title)}"
+      data-dept="${esc(fol.dept)}">✏️ แก้ไขชื่อ</button>
+    <button class="btn btn-red btn-sm act-del-folder"
+      data-id="${esc(fol.id)}"
+      data-name="${esc(fol.name)}"
+      data-count="${fol.files.length}">🗑️ ลบโฟลเดอร์</button>
+  ` : '';
+
+  return `
+    <div class="folder-card ${isClosed ? 'closed' : ''}" data-folder-id="${esc(fol.id)}">
+      <div class="folder-head">
+        <div class="folder-main" onclick="this.closest('.folder-card').classList.toggle('closed')">
+          <div class="folder-title-row">
+            <span style="font-size:18px">📁</span>
+            <span class="folder-name">${esc(fol.name)}</span>
+          </div>
+          <div class="folder-meta">
+            ${fol.rawDate ? `<span class="pill pill-date">📅 ${esc(fol.rawDate)}</span>` : ''}
+            ${fol.dept ? `<span class="pill pill-dept">🏢 ${esc(fol.dept)}</span>` : ''}
+            <span class="pill pill-count">📄 ${fol.files.length} ไฟล์</span>
+            ${showChat ? `<span class="pill pill-chat">💬 ${esc(fol.chatName)}</span>` : ''}
+          </div>
+        </div>
+        <div class="folder-actions">
+          ${editButtonsHtml}
+          <a class="btn btn-glass btn-sm" href="${esc(fol.url)}" target="_blank" rel="noopener">Drive ↗</a>
+          <button class="toggle-btn" title="ย่อ/ขยายรายการไฟล์" onclick="this.closest('.folder-card').classList.toggle('closed')">▼</button>
+        </div>
+      </div>
+      <div class="files-list">${filesHtml}</div>
+    </div>
+  `;
 }
-async function saveSettings(){
- try{const r=await apiPost({action:'adminSettings',password:document.getElementById('adminPassword').value,target:document.getElementById('target').value,liff:document.getElementById('liff').value});
- document.getElementById('adminStatus').textContent=r.ok?'บันทึกแล้ว':r.error;}
- catch(e){document.getElementById('adminStatus').textContent=e.message;}
+
+function renderFileRow(f){
+  const isImg = (f.mime || '').startsWith('image/');
+  const thumb = isImg
+    ? `<img loading="lazy" src="https://drive.google.com/thumbnail?id=${esc(f.id)}&sz=w120" onerror="this.parentNode.textContent='🖼️'">`
+    : icon(f.mime, f.name);
+
+  const delBtn = canEdit()
+    ? `<button class="btn btn-red btn-sm act-del-file" data-id="${esc(f.id)}" data-name="${esc(f.name)}">🗑️ ลบ</button>`
+    : '';
+
+  return `
+    <div class="file-row" id="file-row-${esc(f.id)}">
+      <a class="thumb" href="${esc(f.url)}" target="_blank" rel="noopener">${thumb}</a>
+      <a class="file-info" href="${esc(f.url)}" target="_blank" rel="noopener">
+        <div class="file-name">${esc(f.name)}</div>
+        <div class="file-sub">ขนาด ${esc(size(f.size))} · บันทึกเมื่อ ${esc(f.time)}</div>
+      </a>
+      <div class="file-actions">
+        <a class="btn btn-glass btn-sm" href="${esc(f.url)}" target="_blank" rel="noopener">เปิดดู ↗</a>
+        ${delBtn}
+      </div>
+    </div>
+  `;
 }
-init();
+
+function bindFolderEvents(){
+  document.querySelectorAll('.act-upload').forEach(btn => {
+    btn.onclick = () => {
+      uploadTargetFolderId = btn.dataset.id;
+      $('hiddenFileInput').value = '';
+      $('hiddenFileInput').click();
+    };
+  });
+
+  document.querySelectorAll('.act-rename').forEach(btn => {
+    btn.onclick = () => {
+      $('editFolderId').value = btn.dataset.id;
+      $('editDate').value = btn.dataset.date || '';
+      $('editTitle').value = btn.dataset.title || '';
+      $('editDept').value = btn.dataset.dept || '';
+      $('renameModal').classList.add('show');
+    };
+  });
+
+  document.querySelectorAll('.act-del-folder').forEach(btn => {
+    btn.onclick = async () => {
+      const folderId = btn.dataset.id;
+      const folderName = btn.dataset.name;
+      const count = btn.dataset.count;
+      if (!confirm(`⚠️ ยืนยันการลบโฟลเดอร์ "${folderName}" ทั้งชุด?\n(โฟลเดอร์และไฟล์ภายในทั้ง ${count} ไฟล์จะถูกย้ายไปที่ถังขยะใน Google Drive)`)) return;
+
+      btn.disabled = true;
+      btn.textContent = 'กำลังลบ…';
+
+      try {
+        const res = await callGasApi({ action: 'deleteFolder', folderId });
+        if (!res.ok) throw new Error(res.error);
+        showToast('ลบโฟลเดอร์ "' + folderName + '" เรียบร้อยแล้ว');
+        await load();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '🗑️ ลบโฟลเดอร์';
+        showToast('ลบโฟลเดอร์ไม่สำเร็จ: ' + (err.message || err), true);
+      }
+    };
+  });
+
+  document.querySelectorAll('.act-del-file').forEach(btn => {
+    btn.onclick = async () => {
+      const fileId = btn.dataset.id;
+      const fileName = btn.dataset.name;
+      if (!confirm('ยืนยันการลบไฟล์ "' + fileName + '" ?\n(ไฟล์จะถูกย้ายไปที่ถังขยะใน Google Drive)')) return;
+
+      btn.disabled = true;
+      btn.textContent = 'กำลังลบ…';
+
+      try {
+        const res = await callGasApi({ action: 'deleteFile', fileId });
+        if (!res.ok) throw new Error(res.error);
+        showToast('ลบไฟล์ "' + fileName + '" เรียบร้อยแล้ว');
+        await load();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '🗑️ ลบ';
+        showToast('ลบไม่สำเร็จ: ' + (err.message || err), true);
+      }
+    };
+  });
+}
+
+// Export CSV
+$('btnExportCsv').onclick = () => {
+  const filtered = getFilteredFolders();
+  if (!filtered.length){
+    showToast('ไม่มีข้อมูลสำหรับส่งออก', true);
+    return;
+  }
+
+  const csvCell = (val) => '"' + String(val == null ? '' : val).replace(/"/g, '""') + '"';
+  const rows = [
+    ['ลำดับ', 'ห้องแชท/กลุ่ม', 'วันที่เอกสาร', 'รายละเอียดเรื่อง', 'หน่วยงาน', 'ชื่อโฟลเดอร์เต็ม', 'จำนวนไฟล์', 'อัปเดตล่าสุด', 'ลิงก์ Google Drive']
+  ];
+
+  filtered.forEach((item, idx) => {
+    const f = item.folder;
+    rows.push([
+      idx + 1, f.chatName, f.rawDate || '-', f.title || f.name, f.dept || '-',
+      f.name, f.files.length, f.updatedText, f.url
+    ]);
+  });
+
+  const csvContent = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `รายงานสรุปไฟล์_LINE_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('ดาวน์โหลดไฟล์รายงาน CSV เรียบร้อยแล้ว');
+};
+
+// สร้างโฟลเดอร์ใหม่
+$('btnNewFolder').onclick = () => {
+  const sel = $('createChatSelect');
+  sel.innerHTML = '';
+  if (DATA && DATA.chats && DATA.chats.length){
+    DATA.chats.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      sel.appendChild(opt);
+    });
+  } else {
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = 'สร้างผ่านเว็บ-Dashboard';
+    sel.appendChild(opt);
+  }
+
+  const now = new Date();
+  const beYear2 = String((now.getFullYear() + 543) % 100).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  $('createDate').value = `${beYear2}-${mm}-${dd}`;
+  $('createTitle').value = '';
+  $('createDept').value = '';
+  $('createModal').classList.add('show');
+};
+
+$('cancelCreate').onclick = () => $('createModal').classList.remove('show');
+$('createModal').onclick = (e) => { if (e.target === $('createModal')) $('createModal').classList.remove('show'); };
+
+$('saveCreate').onclick = async () => {
+  const chatFolderId = $('createChatSelect').value;
+  const date = $('createDate').value.trim();
+  const title = $('createTitle').value.trim();
+  const dept = $('createDept').value.trim();
+
+  if (!date || !title || !dept){
+    showToast('กรุณากรอกข้อมูลให้ครบทั้ง 3 ช่อง', true);
+    return;
+  }
+
+  const btn = $('saveCreate');
+  btn.disabled = true;
+  btn.textContent = 'กำลังสร้าง…';
+
+  try {
+    const res = await callGasApi({ action: 'createFolder', chatFolderId, date, title, dept });
+    if (!res.ok) throw new Error(res.error);
+    $('createModal').classList.remove('show');
+    showToast('สร้างโฟลเดอร์ "' + res.name + '" เรียบร้อยแล้ว');
+    await load();
+  } catch (err) {
+    showToast('สร้างโฟลเดอร์ไม่สำเร็จ: ' + (err.message || err), true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✅ สร้างโฟลเดอร์';
+  }
+};
+
+// อัปโหลดไฟล์
+$('hiddenFileInput').onchange = async function(e){
+  const files = Array.from(e.target.files || []);
+  if (!files.length || !uploadTargetFolderId) return;
+
+  const folderId = uploadTargetFolderId;
+  let successCount = 0;
+
+  for (let i = 0; i < files.length; i++){
+    const file = files[i];
+    if (file.size > 30 * 1024 * 1024){
+      showToast('ข้ามไฟล์ "' + file.name + '" เนื่องจากขนาดเกิน 30MB', true);
+      continue;
+    }
+
+    showToast(`กำลังอัปโหลด (${i + 1}/${files.length}): ${file.name}…`);
+    try {
+      const base64Data = await readFileAsBase64(file);
+      const res = await callGasApi({
+        action: 'uploadFile',
+        folderId,
+        fileName: file.name,
+        mimeType: file.type,
+        base64Data
+      });
+      if (!res.ok) throw new Error(res.error);
+      successCount++;
+    } catch (err) {
+      showToast(`อัปโหลด "${file.name}" ไม่สำเร็จ: ${err.message || err}`, true);
+    }
+  }
+
+  if (successCount > 0){
+    showToast(`อัปโหลดสำเร็จ ${successCount} ไฟล์เรียบร้อยแล้ว!`);
+    await load();
+  }
+};
+
+function readFileAsBase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = String(reader.result || '');
+      const idx = res.indexOf(',');
+      resolve(idx > -1 ? res.slice(idx + 1) : res);
+    };
+    reader.onerror = () => reject(new Error('อ่านไฟล์ไม่สำเร็จ'));
+    reader.readAsDataURL(file);
+  });
+}
+
+// แก้ไขชื่อโฟลเดอร์
+$('cancelRename').onclick = () => $('renameModal').classList.remove('show');
+$('renameModal').onclick = (e) => { if (e.target === $('renameModal')) $('renameModal').classList.remove('show'); };
+
+$('saveRename').onclick = async () => {
+  const folderId = $('editFolderId').value;
+  const date = $('editDate').value.trim();
+  const title = $('editTitle').value.trim();
+  const dept = $('editDept').value.trim();
+
+  if (!date || !title || !dept){
+    showToast('กรุณากรอกข้อมูลให้ครบทั้ง 3 ช่อง', true);
+    return;
+  }
+
+  const btn = $('saveRename');
+  btn.disabled = true;
+  btn.textContent = 'กำลังบันทึก…';
+
+  try {
+    const res = await callGasApi({ action: 'renameFolder', folderId, date, title, dept });
+    if (!res.ok) throw new Error(res.error);
+    $('renameModal').classList.remove('show');
+    showToast('เปลี่ยนชื่อโฟลเดอร์เป็น "' + res.newName + '" เรียบร้อยแล้ว');
+    await load();
+  } catch (err) {
+    showToast('แก้ไขไม่สำเร็จ: ' + (err.message || err), true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💾 บันทึกการแก้ไข';
+  }
+};
+
+// จัดการสิทธิ์ผู้ใช้งาน (แสดงรูปโปรไฟล์ + ชื่อ + UID ครบถ้วน)
+$('btnManageUsers').onclick = () => {
+  renderUsersList();
+  $('usersModal').classList.add('show');
+};
+$('closeUsersModal').onclick = () => $('usersModal').classList.remove('show');
+$('usersModal').onclick = (e) => { if (e.target === $('usersModal')) $('usersModal').classList.remove('show'); };
+
+function renderUsersList(){
+  const container = $('usersListContainer');
+  const users = (DATA && DATA.users) || [];
+  if (!users.length){
+    container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted)">ยังไม่มีรายชื่อผู้ขอเข้าใช้งาน</div>';
+    return;
+  }
+
+  container.innerHTML = users.map(u => {
+    const pic = u.pictureUrl || DEFAULT_AVATAR;
+    const statusBadge = u.status === 'approved'
+      ? '<span style="color:var(--green)">● อนุมัติแล้ว</span>'
+      : u.status === 'rejected'
+      ? '<span style="color:var(--red)">● ระงับสิทธิ์</span>'
+      : '<span style="color:var(--gold)">● รออนุมัติ</span>';
+
+    const controls = u.isSuperAdmin
+      ? '<span class="pill pill-date">👑 แอดมินหลัก</span>'
+      : `
+        <select class="user-role-sel" data-uid="${esc(u.userId)}" style="padding:6px 10px;font-size:12px">
+          <option value="pending:viewer" ${u.status === 'pending' ? 'selected' : ''}>⏳ รออนุมัติ</option>
+          <option value="approved:editor" ${u.status === 'approved' && u.role === 'editor' ? 'selected' : ''}>✏️ แก้ไขได้ (Editor)</option>
+          <option value="approved:viewer" ${u.status === 'approved' && u.role === 'viewer' ? 'selected' : ''}>👁️ ดูได้ (Viewer)</option>
+          <option value="approved:admin" ${u.status === 'approved' && u.role === 'admin' ? 'selected' : ''}>👑 แอดมิน (Admin)</option>
+          <option value="rejected:viewer" ${u.status === 'rejected' ? 'selected' : ''}>🚫 ระงับสิทธิ์</option>
+        </select>
+      `;
+
+    return `
+      <div class="user-item">
+        <div class="user-left">
+          <img class="user-mini-pic" src="${esc(pic)}" onerror="this.src='${DEFAULT_AVATAR}'" alt="User">
+          <div class="user-meta">
+            <div class="user-name">${esc(u.displayName)} ${statusBadge}</div>
+            <div class="user-uid">UID: ${esc(u.userId)}</div>
+            <div class="user-sub">อัปเดตล่าสุด: ${esc(u.updatedAt || '-')}</div>
+          </div>
+        </div>
+        ${controls}
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.user-role-sel').forEach(sel => {
+    sel.onchange = async () => {
+      const targetUserId = sel.dataset.uid;
+      const [newStatus, newRole] = sel.value.split(':');
+      sel.disabled = true;
+
+      try {
+        const res = await callGasApi({
+          action: 'updateUserRole',
+          targetUserId,
+          newRole,
+          newStatus
+        });
+        if (!res.ok) throw new Error(res.error);
+        showToast('อัปเดตสิทธิ์ผู้ใช้งานเรียบร้อยแล้ว');
+        await load();
+        renderUsersList();
+      } catch (err) {
+        sel.disabled = false;
+        showToast('อัปเดตสิทธิ์ไม่สำเร็จ: ' + (err.message || err), true);
+      }
+    };
+  });
+}
+
+$('refresh').onclick = load;
+$('days').onchange = load;
+$('q').oninput = render;
+$('deptFilter').onchange = render;
+
+initApp();
 </script>
-</body></html>
+</body>
+</html>
